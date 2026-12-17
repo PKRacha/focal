@@ -1,0 +1,8 @@
+.DS_Store
+.build/
+.swiftpm/
+*.app/
+data/
+.build-log.txt
+*.focalbackup
+data-before-restore-*/

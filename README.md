@@ -1,0 +1,30 @@
+# Focal
+
+<img src="shared/brand/logo.png" alt="Focal logo" width="96">
+
+Focal keeps your work items (projects, tickets, merge requests, learning topics, checklists and notes) as plain Markdown files and always shows the next small step for each one. An **Ask AI** bar does the task and updates the item, and an MCP server lets other AI apps read and update the same items.
+
+## Repository layout
+
+| Folder | What's in it |
+|---|---|
+| [`apps/macos`](apps/macos) | The native macOS app (SwiftUI, no dependencies). Build, run and architecture notes are in its README. |
+| [`shared/spec`](shared/spec) | Formats every Focal app shares: the item Markdown format, the `data/` folder files and the MCP tools. |
+| [`shared/brand`](shared/brand) | Logo and the PKRacha font, with its license. |
+
+`apps/` has room for more clients (for example a CLI or a web viewer). They should read and write the same `data/` folder using the formats in `shared/spec`.
+
+## Quick start (macOS 14+)
+
+```bash
+cd apps/macos
+./build.sh          # needs only the Xcode Command Line Tools
+open Focal.app
+```
+
+The app isn't notarized. The first time you open it, right-click `Focal.app` and choose **Open**.
+
+## Licenses
+
+- Code: [MIT](LICENSE).
+- PKRacha font (in `shared/brand/fonts`): [SIL Open Font License 1.1](shared/brand/fonts/OFL.txt). It is based on [0xProto](https://github.com/0xType/0xProto), also OFL 1.1.
