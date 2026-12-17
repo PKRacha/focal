@@ -52,6 +52,11 @@ enum HelpContent {
             "- Today's plan is in `data/today.json`, live status in `data/sync.json`, and your personal context in `data/context.md`.",
             "- `data/` has its own `.gitignore`, so your work isn't committed with the code.",
         ]),
+        HelpEntry(title: "Install and updates", body: [
+            "- Open `Focal-<version>.dmg` and drag Focal to Applications. The first time, macOS blocks it because it isn't notarized: open System Settings → Privacy & Security, click **Open Anyway** next to Focal, then confirm.",
+            "- **Focal → Check for Updates…** (or Settings → Updates) looks at the latest GitHub release. If there's a newer one, **Install and Relaunch** downloads it, checks it against the release's SHA-256 file, replaces the app and reopens it. Your data isn't touched.",
+            "- A copy built from source doesn't update itself. Use `git pull` and `./build.sh`.",
+        ]),
         HelpEntry(title: "Backup and restore", body: [
             "- Settings → Data → **Back Up…** saves the whole data folder as one compressed, encrypted file named with the date and time, like `Focal-backup-2026-12-17_143005.focalbackup`.",
             "- Pick a password of at least 8 characters. It isn't stored anywhere, and the backup can't be opened without it.",
@@ -182,11 +187,13 @@ enum HelpContent {
             "$ Focal --ask <id> [--model haiku|sonnet|opus] <request or quick action>", "Runs Ask AI on an item and prints the reply.",
             "$ Focal --backup [folder-or-file]", "Saves an encrypted backup of the data folder (default: the current folder). The password comes from `FOCAL_BACKUP_PASSWORD` or a prompt.",
             "$ Focal --restore <file>", "Replaces the data folder from a backup and keeps the old one beside it. Quit the app first.",
+            "$ Focal --check-update", "Shows the installed version and the latest release.",
+            "$ Focal --update", "Downloads and installs the latest release over this app.",
             "$ Focal --mcp", "Starts the MCP server on stdin/stdout.",
             "$ Focal --selftest", "Runs the built-in tests on a temporary data folder.",
         ]),
         HelpEntry(title: "Data folder", body: [
-            "- By default `data/` sits next to Focal.app. Change it in Settings → Data, or set `FOCAL_DATA` for one command.",
+            "- The installed app keeps data in `~/Library/Application Support/Focal/data`. A copy built from source keeps it next to `Focal.app`. Change it in Settings → Data, or set `FOCAL_DATA` for one command.",
         ]),
     ])
 }

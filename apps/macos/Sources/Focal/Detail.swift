@@ -880,6 +880,9 @@ struct SettingsView: View {
                 Text(backupNote ?? "Back Up saves one encrypted, compressed file named with the date and time, e.g. \(Backup.fileName()).")
                     .font(.racha(.caption)).foregroundStyle(.secondary)
             }
+            Section("Updates") {
+                UpdateView()
+            }
             Section("Ask AI") {
                 Picker("Default model", selection: $model) {
                     ForEach(Claude.models, id: \.self) { Text($0.capitalized).tag($0) }

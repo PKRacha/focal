@@ -6,6 +6,8 @@ import Foundation
 ///   Focal --list
 ///   Focal --backup [folder-or-file]   encrypted, compressed backup of the data folder
 ///   Focal --restore <file>            replace the data folder from a backup (old data kept beside it)
+///   Focal --check-update              print the installed and latest release versions
+///   Focal --update                    install the latest release over this app (takes effect when the command ends)
 /// Backup passwords come from FOCAL_BACKUP_PASSWORD or a prompt.
 enum CLI {
     static func password(confirm: Bool) -> String? {
@@ -18,8 +20,42 @@ enum CLI {
         return p
     }
 
+    /// Runs an async step to completion from the synchronous CLI.
+    static func wait<T: Sendable>(_ f: @escaping @Sendable () async throws -> T) -> Result<T, Error> {
+        nonisolated(unsafe) var out: Result<T, Error>?
+        let done = DispatchSemaphore(value: 0)
+        Task.detached { do { out = .success(try await f()) } catch { out = .failure(error) }; done.signal() }
+        done.wait()
+        return out!
+    }
+
+    static func update(install: Bool) -> Int32 {
+        print("Installed: \(Updater.current)")
+        switch wait({ try await Updater.latest() }) {
+        case .failure(let e): print(e.localizedDescription); return 1
+        case .success(let r):
+            print("Latest: \(r.version)")
+            guard Updater.isNewer(r.version, than: Updater.current) else { print("Up to date."); return 0 }
+            guard install else { print("Run Focal --update to install it."); return 0 }
+            let target: URL
+            switch Updater.installTarget() {
+            case .success(let u): target = u
+            case .failure(let e): print(e.localizedDescription); return 1
+            }
+            switch wait({ try await Updater.prepare(r, replacing: target) }) {
+            case .failure(let e): print(e.localizedDescription); return 1
+            case .success(let staged):
+                do { try Updater.scheduleSwap(staged: staged, target: target, relaunch: false) }
+                catch { print(error.localizedDescription); return 1 }
+                print("Installed \(r.version) at \(target.path). Quit and reopen Focal if it is running.")
+                return 0
+            }
+        }
+    }
+
     static func run(_ args: [String]) -> Int32? {
-        guard let cmd = args.first, ["--add", "--ask", "--list", "--backup", "--restore"].contains(cmd) else { return nil }
+        guard let cmd = args.first, ["--add", "--ask", "--list", "--backup", "--restore", "--check-update", "--update"].contains(cmd) else { return nil }
+        if cmd == "--check-update" || cmd == "--update" { return update(install: cmd == "--update") }
         return MainActor.assumeIsolated { () -> Int32 in
             let store = Store()
             if let e = store.rootError { print(e); return 1 }

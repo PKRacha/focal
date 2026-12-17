@@ -3,13 +3,25 @@ import Foundation
 // MARK: - Paths
 
 enum Paths {
-    /// Data lives with the app: FOCAL_DATA, else the folder picked in Settings, else <folder containing Focal.app>/data.
+    /// FOCAL_DATA, else the folder picked in Settings, else:
+    /// - a build next to its source (Package.swift beside Focal.app): <that folder>/data
+    /// - an installed app (e.g. /Applications): ~/Library/Application Support/Focal/data
     static func dataRoot() -> URL {
         if let e = ProcessInfo.processInfo.environment["FOCAL_DATA"], !e.isEmpty { return URL(fileURLWithPath: e) }
         if let s = UserDefaults.standard.string(forKey: "dataRoot"), !s.isEmpty { return URL(fileURLWithPath: s) }
         let b = Bundle.main.bundleURL
-        if b.pathExtension == "app" { return b.deletingLastPathComponent().appendingPathComponent("data") }
+        if b.pathExtension == "app" {
+            if isSourceBuild { return b.deletingLastPathComponent().appendingPathComponent("data") }
+            let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            return support.appendingPathComponent("Focal/data")
+        }
         return URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("data")
+    }
+
+    /// True when the app was built in place by build.sh (its Package.swift sits next to the bundle).
+    static var isSourceBuild: Bool {
+        let b = Bundle.main.bundleURL
+        return FileManager.default.fileExists(atPath: b.deletingLastPathComponent().appendingPathComponent("Package.swift").path)
     }
 }
 

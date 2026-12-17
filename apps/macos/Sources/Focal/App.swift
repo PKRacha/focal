@@ -62,6 +62,9 @@ struct FocalApp: App {
         .defaultSize(width: 1280, height: 820)
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { app.showUpdates = true; app.updates.check() }
+            }
             CommandGroup(replacing: .newItem) {
                 Button("New Item…") { NotificationCenter.default.post(name: .focalNew, object: nil) }
                     .keyboardShortcut("n")
@@ -204,6 +207,9 @@ struct RootView: View {
         .sheet(isPresented: $showAdd) {
             AddSheet(parent: addParent) { id in selection = id }
         }
+        .sheet(isPresented: Binding(get: { app.showUpdates }, set: { app.showUpdates = $0 })) {
+            UpdateView(inSheet: true).padding(24).frame(width: 460)
+        }
         .onReceive(NotificationCenter.default.publisher(for: .focalNew)) { _ in addParent = nil; showAdd = true }
         .onAppear {
             app.attach(store: store, ai: ai)
@@ -215,6 +221,7 @@ struct RootView: View {
                 let m = UserDefaults.standard.double(forKey: "sessionMinutes")
                 app.session = FocusSession(item: p.item, action: p.text, minutes: m > 0 ? m : 25)
             }
+            if app.updates.launchArgs() { app.showUpdates = true }
             if UserDefaults.standard.bool(forKey: "capture") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) { CapturePanel.toggle() }
             }

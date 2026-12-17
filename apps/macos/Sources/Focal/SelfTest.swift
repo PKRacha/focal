@@ -18,8 +18,25 @@ enum SelfTest {
         parser()
         MainActor.assumeIsolated { storeAndAI(tmp) }
         backup(tmp)
+        updates()
         print(failures == 0 ? "ALL PASS" : "\(failures) FAILED")
         return failures == 0
+    }
+
+    static func updates() {
+        check(Updater.isNewer("1.10.0", than: "1.9.9") && Updater.isNewer("v2", than: "1.99") && Updater.isNewer("1.0.1", than: "1.0"),
+              "update: newer versions detected")
+        check(!Updater.isNewer("1.0", than: "1.0.0") && !Updater.isNewer("1.2.0", than: "v1.10.0"), "update: same or older not offered")
+        let json = """
+        {"tag_name":"v1.2.0","body":"Notes","html_url":"https://github.com/o/r/releases/tag/v1.2.0","assets":[
+          {"name":"Focal-1.2.0.dmg.sha256","browser_download_url":"https://example.com/Focal-1.2.0.dmg.sha256"},
+          {"name":"Focal-1.2.0.dmg","browser_download_url":"https://example.com/Focal-1.2.0.dmg"}]}
+        """
+        let r = try? Updater.parse(Data(json.utf8))
+        check(r?.version == "1.2.0" && r?.dmg.lastPathComponent == "Focal-1.2.0.dmg"
+              && r?.sha256?.lastPathComponent == "Focal-1.2.0.dmg.sha256" && r?.notes == "Notes", "update: release parsed")
+        check((try? Updater.parse(Data(#"{"tag_name":"v1","assets":[]}"#.utf8))) == nil, "update: release without dmg refused")
+        check((try? Updater.parse(Data(#"{"message":"Not Found"}"#.utf8))) == nil, "update: error reply refused")
     }
 
     static func backup(_ tmp: URL) {

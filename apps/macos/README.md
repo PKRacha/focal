@@ -11,7 +11,7 @@ A small native macOS app for getting work done: projects, Jira epics and tickets
 open Focal.app
 ```
 
-The app isn't notarized. The first time you open it, right-click `Focal.app` and choose **Open**.
+An app you built yourself opens normally. A downloaded copy isn't notarized, so macOS blocks it the first time: open System Settings → Privacy & Security, click **Open Anyway**, then confirm.
 
 This folder holds the code (`Sources/`), the built app (`Focal.app`) and, by default, your data (`data/`). Fonts and the logo come from [`../../shared/brand`](../../shared/brand).
 
@@ -49,6 +49,32 @@ This folder holds the code (`Sources/`), the built app (`Focal.app`) and, by def
 - **Quick capture.** Press ⌥Space anywhere (you can change it in Settings). Plain text is added as an action to the open item, or to any item you pick. A Jira or MR link creates a new item and AI fills it in.
 - **Live status.** Every 10 minutes (or ⌘R), Focal makes read-only calls: one batched `acli` search for Jira statuses, `acli view` for comments on in-progress tickets, and `glab api GET` for each linked MR. The results show as badges: CI failed, Merged, Open threads, N new comments, and the Jira status. They are stored in `data/sync.json`; item files aren't changed.
 - **Focus session.** Use ⇧⌘↩ on an open item, or ▶ on a Today pick, to start a 25-minute timer with everything else hidden. When it ends, Focal plays a sound, comes to the front and asks what got done. Your note goes to Ask AI, which ticks actions, adds next steps and writes a `## Log` line.
+
+## Install from a .dmg
+
+```bash
+Scripts/make_dmg.sh     # builds, then writes dist/Focal-<VERSION>.dmg and dist/Focal-<VERSION>.dmg.sha256
+```
+
+Open the .dmg and drag Focal to Applications. The installed app keeps its data in `~/Library/Application Support/Focal/data`. A copy built here keeps it in `data/` next to `Focal.app`.
+
+## Updates
+
+**Focal → Check for Updates…** (also in Settings → Updates) reads the latest release of the GitHub repo set at build time (`FOCAL_UPDATE_REPO`, default `PKRacha/focal`). If it's newer than the installed version, **Install and Relaunch**:
+
+1. downloads `Focal-<version>.dmg` and checks it against `Focal-<version>.dmg.sha256` (a release without that file isn't installed)
+2. mounts it and checks the app's id, version and code signature
+3. replaces the app after Focal quits and reopens it. If the swap fails, the old app is put back and reopens with a message.
+
+From the command line: `Focal --check-update` and `Focal --update`.
+
+To publish a release:
+
+1. Set the new version in `VERSION`.
+2. Run `Scripts/make_dmg.sh` (add `FOCAL_BUILD_PATH=/tmp/focal-build` if the build hits the `build.db` error).
+3. Create a GitHub release tagged `v<VERSION>` and attach both files from `dist/`.
+
+Copies built from source don't update themselves (`git pull` and `./build.sh` instead). The app is ad-hoc signed, not notarized, so the checksum only shows that the download matches what the release lists, not who built it.
 
 ## Backup and restore
 
@@ -88,6 +114,7 @@ It can't delete items or run Ask AI. If an item changed outside the app, the app
 ```bash
 Focal.app/Contents/MacOS/Focal --selftest                 # parser, writes, conflicts, fake-Claude runs, Today, sync, MCP
 Focal.app/Contents/MacOS/Focal --list
+Focal.app/Contents/MacOS/Focal --check-update
 Focal.app/Contents/MacOS/Focal --backup ~/Backups          # encrypted backup of data/
 Focal.app/Contents/MacOS/Focal --restore ~/Backups/Focal-backup-….focalbackup
 Focal.app/Contents/MacOS/Focal --add mr https://gitlab…/-/merge_requests/42
@@ -106,6 +133,7 @@ Focal.app/Contents/MacOS/Focal --ask mr-42 Review        # quick-action name or 
 | `Today.swift` / `Capture.swift` / `Sync.swift` / `Session.swift` | Today plan, global quick capture, live status badges, focus session |
 | `MCP.swift` | `--mcp` stdio server: JSON-RPC, tool schemas, tool handlers |
 | `Backup.swift` | Encrypted backup and restore of the data folder, and its Settings sheet |
+| `Updater.swift` | Check for Updates: GitHub release lookup, download, checks, swap and relaunch |
 | `SelfTest.swift` / `CLI.swift` | `--selftest`, `--add`, `--ask`, `--list` |
 | `Scripts/make_icon.swift` | Draws the logo (focus ring + check + AI spark) → `Resources/AppIcon.icns` and `shared/brand/logo.png` |
 
@@ -118,4 +146,4 @@ No third-party dependencies. SwiftPM, Swift 5 mode, macOS 14+.
 - **Admin-managed Claude hooks are inside the trust boundary.** User/project/plugin hooks are disabled; MDM/server-managed hooks (if your org ever adds them) are detected by the preflight and block Ask AI.
 - **Residual write race.** Between the revision check and the atomic rename (sub-millisecond), an external editor could write; the bytes seen at check time are always backed up to history.
 - **Build SDK fallback.** Some Command Line Tools ship an SDK whose SwiftUI needs a macro plugin the CLT lacks; `build.sh` retries with an older installed SDK. If SwiftPM can't write its build cache in this folder ("disk I/O error" on `build.db`), run `FOCAL_BUILD_PATH=/tmp/focal-build ./build.sh` to keep the cache elsewhere.
-- **Data next to the app.** `data/` sits beside `Focal.app` (override in Settings or with `FOCAL_DATA`). `data/` has its own `.gitignore` so work data isn't committed by accident.
+- **Where data lives.** A source build keeps `data/` beside `Focal.app`; the installed app uses `~/Library/Application Support/Focal/data` (override in Settings or with `FOCAL_DATA`). `data/` has its own `.gitignore` so work data isn't committed by accident.

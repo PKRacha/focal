@@ -14,6 +14,8 @@ final class AppState {
     var selection: String?
     let today = TodayPlanner()
     let sync = SyncCenter()
+    let updates = UpdateCenter()
+    var showUpdates = false
     var session: FocusSession?
 
     func attach(store: Store, ai: AIHub) {

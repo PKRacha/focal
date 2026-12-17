@@ -1,6 +1,6 @@
 # The data folder
 
-By default `data/` sits next to the app. The `FOCAL_DATA` environment variable overrides it.
+The installed macOS app uses `~/Library/Application Support/Focal/data`; a build from source uses `data/` next to the app. The `FOCAL_DATA` environment variable overrides both.
 
 ```
 data/

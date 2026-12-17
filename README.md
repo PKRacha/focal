@@ -14,7 +14,11 @@ Focal keeps your work items (projects, tickets, merge requests, learning topics,
 
 `apps/` has room for more clients (for example a CLI or a web viewer). They should read and write the same `data/` folder using the formats in `shared/spec`.
 
-## Quick start (macOS 14+)
+## Install (macOS 14+)
+
+Download `Focal-<version>.dmg` from the [releases](https://github.com/PKRacha/focal/releases), open it and drag Focal to Applications. The first time, macOS blocks it the first time, because it isn't notarized: open System Settings → Privacy & Security, click **Open Anyway** next to Focal, then confirm. After that, **Focal → Check for Updates…** installs new versions.
+
+## Build from source
 
 ```bash
 cd apps/macos
@@ -22,7 +26,7 @@ cd apps/macos
 open Focal.app
 ```
 
-The app isn't notarized. The first time you open it, right-click `Focal.app` and choose **Open**.
+To make the .dmg: `Scripts/make_dmg.sh` in `apps/macos`.
 
 ## Licenses
 

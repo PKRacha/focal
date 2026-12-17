@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(pwd)"
+VERSION="${FOCAL_VERSION:-$(tr -d '[:space:]' < "$ROOT/VERSION")}"
+UPDATE_REPO="${FOCAL_UPDATE_REPO:-PKRacha/focal}"   # GitHub repo whose releases "Check for Updates" reads
 SHARED="$ROOT/../../shared"   # brand assets shared by every Focal app
 APP="$ROOT/Focal.app"
 CLT_SDKS="/Library/Developer/CommandLineTools/SDKs"
@@ -56,8 +58,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>Focal</string>
   <key>CFBundleIdentifier</key><string>local.focal.app</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.0</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>$VERSION</string>
+  <key>CFBundleVersion</key><string>$VERSION</string>
+  <key>FocalUpdateRepo</key><string>$UPDATE_REPO</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
@@ -66,4 +69,4 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 codesign -s - --force "$APP" > /dev/null 2>&1
-echo "✓ Built $APP"
+echo "✓ Built $APP ($VERSION)"

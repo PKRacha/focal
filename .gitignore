@@ -6,3 +6,4 @@ data/
 .build-log.txt
 *.focalbackup
 data-before-restore-*/
+dist/
